@@ -801,3 +801,303 @@ footer button {
     flex-wrap: wrap;
   }
 }
+
+/* ===== NOVOS ELEMENTOS DO PROJETO ETNA ===== */
+
+.info-card,
+.content-panel,
+.impact-card,
+.stat-card,
+.escape-box {
+  background: #191719;
+  border: 1px solid #ffffff18;
+  padding: 28px;
+  margin-top: 22px;
+}
+
+.info-card h3,
+.content-panel h3,
+.impact-card h3,
+.escape-box h3 {
+  color: #fff;
+  font-size: 19px;
+  margin: 15px 0;
+}
+
+.info-card p,
+.content-panel p,
+.impact-card li,
+.escape-box p {
+  color: #b9b0ad;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.info-icon {
+  color: var(--orange);
+  width: 28px;
+  height: 28px;
+}
+
+.content-panel p + p {
+  margin-top: 16px;
+}
+
+.content-panel ol,
+.impact-card ul {
+  padding-left: 22px;
+  color: #b9b0ad;
+  line-height: 2;
+  font-size: 13px;
+}
+
+.timeline {
+  border-left: 1px solid #ff713d70;
+  margin: 45px 0;
+  padding-left: 28px;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 35px;
+  display: grid;
+  grid-template-columns: minmax(130px, .7fr) 2fr;
+  gap: 20px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 12px #ff713d;
+}
+
+.timeline-date {
+  color: #ff986d;
+  font: 11px 'DM Mono', monospace;
+}
+
+.timeline-item h3 {
+  margin: 0 0 8px;
+  color: white;
+  font-size: 17px;
+}
+
+.timeline-item p {
+  color: #aaa1a0;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.comparison > div {
+  padding: 25px;
+  background: #191719;
+  border: 1px solid #ffffff18;
+}
+
+.comparison h3 {
+  color: #ff986d;
+}
+
+.comparison ul {
+  color: #b9b0ad;
+  font-size: 13px;
+  line-height: 2;
+  padding-left: 20px;
+}
+
+.impact-card {
+  margin: 0;
+}
+
+.impact-card > svg {
+  color: var(--orange);
+}
+
+.impact-card.positive {
+  border-top: 3px solid #8ed6a4;
+}
+
+.impact-card.negative {
+  border-top: 3px solid #ff713d;
+}
+
+.impact-card strong {
+  color: #fff;
+}
+
+.safety-note {
+  display: flex;
+  gap: 18px;
+  padding: 25px;
+  margin-top: 28px;
+  background: #29201e;
+  border: 1px solid #ff713d55;
+  color: #ff986d;
+}
+
+.safety-note p {
+  color: #c9bfbb;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 35px 0;
+}
+
+.stat-card {
+  margin: 0;
+  padding: 24px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: clamp(24px, 3vw, 36px);
+  color: #ff895b;
+  margin: 17px 0;
+}
+
+.stat-card p {
+  color: #aaa1a0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.source-inline {
+  color: #ff986d;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.source-links a {
+  gap: 15px;
+}
+
+.source-links a span {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.source-links a small {
+  color: #968d8b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.escape-box {
+  min-height: 420px;
+}
+
+.escape-box > .eyebrow {
+  margin-top: 20px;
+}
+
+.escape-box .control-primary {
+  margin-top: 22px;
+}
+
+.escape-finish {
+  text-align: center;
+  padding: 45px 10px;
+}
+
+.escape-finish > svg {
+  color: #8ed6a4;
+}
+
+.escape-finish strong {
+  display: block;
+  color: #ff986d;
+  font-size: 25px;
+  margin: 20px 0;
+}
+
+.escape-finish .control-primary {
+  margin: 10px auto;
+}
+
+.scene-error {
+  height: 510px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+  color: #ff986d;
+  text-align: center;
+  padding: 25px;
+}
+
+.scene-error p {
+  color: #eee;
+}
+
+.scene-error small {
+  color: #aaa1a0;
+}
+
+@media (max-width: 850px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 650px) {
+  .comparison,
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-panel,
+  .info-card,
+  .impact-card,
+  .stat-card,
+  .escape-box {
+    padding: 20px;
+  }
+
+  .scene-error {
+    height: 370px;
+  }
+
+  .timeline {
+    margin-left: 5px;
+    padding-left: 22px;
+  }
+
+  .timeline-item::before {
+    left: -28px;
+  }
+
+  .safety-note {
+    padding: 18px;
+  }
+}
+
