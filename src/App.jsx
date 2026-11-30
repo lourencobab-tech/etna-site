@@ -8,6 +8,14 @@ import {
   Microscope
 } from "lucide-react";
 
+const images = {
+  hero: "https://commons.wikimedia.org/wiki/Special:FilePath/Panorama_of_Mount_Etna.jpg",
+  location: "https://commons.wikimedia.org/wiki/Special:FilePath/Etna_Valle_del_Bove_View.jpg",
+  primary: "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Etna_erupting_2002.jpg",
+  explosive: "https://commons.wikimedia.org/wiki/Special:FilePath/Ash_Plume_from_Mount_Etna.jpg",
+  residual: "https://commons.wikimedia.org/wiki/Special:FilePath/Etna-Fumeroles_%281%29.jpg"
+};
+
 const sections = [
   ["inicio", "Início"],
   ["localizacao", "Localização"],
@@ -47,6 +55,11 @@ const sources = [
     name: "UNESCO — Mount Etna",
     description: "Enquadramento geológico e importância patrimonial do Etna.",
     url: "https://whc.unesco.org/en/list/1427/"
+  },
+  {
+    name: "Wikimedia Commons — Fotografias do Etna",
+    description: "Fotografias reais utilizadas no site. Consultar autores e licenças.",
+    url: "https://commons.wikimedia.org/wiki/Category:Mount_Etna"
   }
 ];
 
@@ -67,6 +80,15 @@ function InfoCard({ icon: Icon, title, children }) {
       <h3>{title}</h3>
       <p>{children}</p>
     </article>
+  );
+}
+
+function PhotoCard({ src, alt, caption }) {
+  return (
+    <div className="image-card">
+      <img src={src} alt={alt} loading="lazy" />
+      <div className="image-caption">{caption}</div>
+    </div>
   );
 }
 
@@ -472,7 +494,20 @@ function App() {
 
       <main>
         <section id="inicio" className="hero">
-          <div className="hero-bg" />
+          <div
+            className="hero-bg"
+            style={{
+              backgroundImage: `
+                linear-gradient(
+                  90deg,
+                  rgba(12,10,12,0.88) 0%,
+                  rgba(12,10,12,0.48) 55%,
+                  rgba(12,10,12,0.2) 100%
+                ),
+                url("${images.hero}")
+              `
+            }}
+          />
 
           <div className="hero-content">
             <div className="eyebrow">
@@ -559,15 +594,11 @@ function App() {
               </div>
             </div>
 
-            <div className="image-card">
-              <img
-                src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1100&q=85"
-                alt="Paisagem montanhosa"
-              />
-              <div className="image-caption">
-                PAISAGEM VULCÂNICA E MONTANHOSA
-              </div>
-            </div>
+            <PhotoCard
+              src={images.location}
+              alt="Vista panorâmica real da paisagem vulcânica do Monte Etna, no Valle del Bove"
+              caption="PAISAGEM VULCÂNICA DO MONTE ETNA"
+            />
           </div>
 
           <div className="content-panel">
@@ -714,13 +745,11 @@ function App() {
           </div>
 
           <div className="two-col">
-            <div className="image-card">
-              <img
-                src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1100&q=85"
-                alt="Paisagem natural"
-              />
-              <div className="image-caption">PROCESSOS NATURAIS</div>
-            </div>
+            <PhotoCard
+              src={images.primary}
+              alt="Escoada de lava durante a erupção real do Monte Etna em outubro de 2002"
+              caption="ESCOADA LÁVICA — ERUPÇÃO DE 2002"
+            />
 
             <div className="section-copy">
               <h3>Também existe atividade explosiva</h3>
@@ -739,6 +768,12 @@ function App() {
               </p>
             </div>
           </div>
+
+          <PhotoCard
+            src={images.explosive}
+            alt="Pluma de cinzas emitida pelo Monte Etna, fotografada pelo satélite Terra da NASA"
+            caption="EMISSÃO DE CINZAS — MONTE ETNA"
+          />
 
           <div className="eruption-grid">
             <InfoCard icon={Waves} title="Atividade efusiva">
@@ -831,13 +866,11 @@ function App() {
               </p>
             </div>
 
-            <div className="image-card">
-              <img
-                src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1100&q=85"
-                alt="Paisagem natural"
-              />
-              <div className="image-caption">AMBIENTE NATURAL</div>
-            </div>
+            <PhotoCard
+              src={images.residual}
+              alt="Fumarolas reais do Monte Etna"
+              caption="FUMAROLAS DO MONTE ETNA"
+            />
           </div>
 
           <div className="eruption-grid">
@@ -1204,5 +1237,3 @@ function App() {
 }
 
 export default App;
-
-
