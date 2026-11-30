@@ -100,7 +100,7 @@ function PhotoCard({ src, alt, caption }) {
 }
 
 /* =========================================================
-   MODELO 3D DO ETNA
+   MODELO 3D DO ETNA — VERSÃO CORRIGIDA
    ========================================================= */
 
 function VolcanoScene() {
@@ -175,7 +175,7 @@ function VolcanoScene() {
 
       // Cone exterior
       const fullCone = new THREE.Mesh(
-        new THREE.ConeGeometry(2.35, 3.5, 96, 32, false),
+        new THREE.ConeGeometry(2.35, 3.5, 96, 32),
         new THREE.MeshStandardMaterial({
           color: "#55423b",
           roughness: 1,
@@ -186,7 +186,7 @@ function VolcanoScene() {
       fullCone.position.y = 1.45;
       volcano.add(fullCone);
 
-      // Cone em corte: permite observar o interior
+      // Cone em corte
       const cutCone = new THREE.Mesh(
         new THREE.ConeGeometry(
           2.35, 3.5, 96, 32, false,
@@ -260,7 +260,7 @@ function VolcanoScene() {
       pipe.visible = false;
       volcano.add(pipe);
 
-      // Ramificação lateral da conduta
+      // Ramificação lateral
       const branchCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0, 0.35, 0),
         new THREE.Vector3(0.35, 0.55, 0),
@@ -269,7 +269,9 @@ function VolcanoScene() {
       ]);
 
       const branch = new THREE.Mesh(
-        new THREE.TubeGeometry(branchCurve, 24, 0.09, 12, false),
+        new THREE.TubeGeometry(
+          branchCurve, 24, 0.09, 12, false
+        ),
         new THREE.MeshStandardMaterial({
           color: "#ff682d",
           emissive: "#9b270d",
@@ -280,49 +282,101 @@ function VolcanoScene() {
       branch.visible = false;
       volcano.add(branch);
 
-      // Abertura lateral
       const sideVent = new THREE.Mesh(
         new THREE.SphereGeometry(0.15, 20, 16),
-        new THREE.MeshBasicMaterial({ color: "#ff5a24" })
+        new THREE.MeshBasicMaterial({
+          color: "#ff5a24"
+        })
       );
 
       sideVent.position.set(0.95, 1.05, 0);
       sideVent.visible = false;
       volcano.add(sideVent);
 
-      // Escoada de lava pela encosta
-      const lavaCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.95, 1.05, 0),
-        new THREE.Vector3(1.05, 0.75, 0.12),
-        new THREE.Vector3(1.22, 0.35, 0.2),
-        new THREE.Vector3(1.48, -0.02, 0.25),
-        new THREE.Vector3(1.8, -0.22, 0.3),
-        new THREE.Vector3(2.12, -0.25, 0.35)
-      ]);
+      // ESCOADA EFUSIVA NA SUPERFÍCIE EXTERIOR
+      const lavaPoints = [
+        new THREE.Vector3(0.15, 2.95, 0.42),
+        new THREE.Vector3(0.30, 2.45, 0.92),
+        new THREE.Vector3(0.48, 1.95, 1.30),
+        new THREE.Vector3(0.68, 1.48, 1.55),
+        new THREE.Vector3(0.92, 0.95, 1.70),
+        new THREE.Vector3(1.12, 0.48, 1.78),
+        new THREE.Vector3(1.42, 0.02, 1.72),
+        new THREE.Vector3(1.78, -0.19, 1.50),
+        new THREE.Vector3(2.10, -0.24, 1.25)
+      ];
+
+      const lavaCurve = new THREE.CatmullRomCurve3(
+        lavaPoints
+      );
+
+      const lavaMaterial = new THREE.MeshStandardMaterial({
+        color: "#ff4818",
+        emissive: "#ff2600",
+        emissiveIntensity: 3,
+        roughness: 0.35
+      });
 
       const lavaFlow = new THREE.Mesh(
-        new THREE.TubeGeometry(lavaCurve, 70, 0.105, 12, false),
-        new THREE.MeshStandardMaterial({
-          color: "#ff4b18",
-          emissive: "#ff2600",
-          emissiveIntensity: 2.5,
-          roughness: 0.4
-        })
+        new THREE.TubeGeometry(
+          lavaCurve, 100, 0.15, 16, false
+        ),
+        lavaMaterial
       );
 
       lavaFlow.visible = false;
       volcano.add(lavaFlow);
 
-      // Linha de lava no topo
+      // Núcleo luminoso da lava
+      const innerLava = new THREE.Mesh(
+        new THREE.TubeGeometry(
+          lavaCurve, 100, 0.065, 12, false
+        ),
+        new THREE.MeshBasicMaterial({
+          color: "#ffc06b"
+        })
+      );
+
+      innerLava.visible = false;
+      volcano.add(innerLava);
+
+      // Lava no topo
       const summitFlow = new THREE.Mesh(
         new THREE.TorusGeometry(0.38, 0.07, 12, 48),
-        new THREE.MeshBasicMaterial({ color: "#ff642b" })
+        new THREE.MeshBasicMaterial({
+          color: "#ff642b"
+        })
       );
 
       summitFlow.rotation.x = Math.PI / 2;
       summitFlow.position.y = 3.04;
       summitFlow.visible = false;
       volcano.add(summitFlow);
+
+      // Partículas da lava
+      const lavaParticles = new THREE.Group();
+      scene.add(lavaParticles);
+
+      const lavaParticleMaterials = [
+        new THREE.MeshBasicMaterial({ color: "#ff9a3c" }),
+        new THREE.MeshBasicMaterial({ color: "#ffd08a" }),
+        new THREE.MeshBasicMaterial({ color: "#ff572b" })
+      ];
+
+      for (let i = 0; i < 45; i++) {
+        const particle = new THREE.Mesh(
+          new THREE.SphereGeometry(0.035, 8, 8),
+          lavaParticleMaterials[i % 3]
+        );
+
+        particle.userData.progress = Math.random();
+        particle.userData.speed = 0.12 + Math.random() * 0.12;
+        particle.userData.offset = Math.random() * Math.PI * 2;
+
+        lavaParticles.add(particle);
+      }
+
+      lavaParticles.visible = false;
 
       // Partículas da erupção explosiva
       const explosiveParticles = new THREE.Group();
@@ -354,27 +408,7 @@ function VolcanoScene() {
 
       explosiveParticles.visible = false;
 
-      // Partículas luminosas da lava
-      const lavaParticles = new THREE.Group();
-      scene.add(lavaParticles);
-
-      for (let i = 0; i < 35; i++) {
-        const particle = new THREE.Mesh(
-          new THREE.SphereGeometry(0.025, 8, 8),
-          new THREE.MeshBasicMaterial({
-            color: i % 2 ? "#ff8b32" : "#ffd08a"
-          })
-        );
-
-        particle.userData.phase = Math.random() * Math.PI * 2;
-        particle.userData.speed = 0.3 + Math.random() * 0.6;
-
-        lavaParticles.add(particle);
-      }
-
-      lavaParticles.visible = false;
-
-      // Alternância entre vista exterior e corte transversal
+      // Vista interior / exterior
       function updateCutaway() {
         fullCone.visible = !cutaway;
         cutCone.visible = cutaway;
@@ -404,9 +438,52 @@ function VolcanoScene() {
           erupting && eruptionType === "efusiva";
 
         explosiveParticles.visible = activeExplosive;
+
         lavaFlow.visible = activeEffusive;
+        innerLava.visible = activeEffusive;
         summitFlow.visible = activeEffusive;
         lavaParticles.visible = activeEffusive;
+
+        if (activeEffusive) {
+          const pulse = 1 + Math.sin(time * 3.5) * 0.07;
+
+          lavaMaterial.emissiveIntensity =
+            2.5 + Math.sin(time * 4) * 0.7;
+
+          lavaFlow.scale.set(pulse, 1, pulse);
+
+          summitFlow.rotation.z = time * 0.3;
+
+          lavaParticles.children.forEach(particle => {
+            particle.userData.progress +=
+              particle.userData.speed * 0.016;
+
+            if (particle.userData.progress > 1) {
+              particle.userData.progress = 0;
+            }
+
+            const point = lavaCurve.getPointAt(
+              particle.userData.progress
+            );
+
+            const wave = Math.sin(
+              time * 5 + particle.userData.offset
+            ) * 0.045;
+
+            particle.position.set(
+              point.x + wave,
+              point.y + wave,
+              point.z + wave
+            );
+
+            const scale =
+              0.8 + Math.sin(
+                time * 7 + particle.userData.offset
+              ) * 0.25;
+
+            particle.scale.setScalar(scale);
+          });
+        }
 
         if (activeExplosive) {
           explosiveParticles.children.forEach(particle => {
@@ -429,26 +506,9 @@ function VolcanoScene() {
               ) * spread * particle.userData.radius;
 
             particle.scale.setScalar(
-              0.7 + Math.sin(time * 4 + particle.userData.phase) * 0.2
-            );
-          });
-        }
-
-        if (activeEffusive) {
-          const pulse = 1 + Math.sin(time * 3) * 0.12;
-
-          lavaFlow.scale.set(pulse, 1, pulse);
-          summitFlow.rotation.z = time * 0.3;
-
-          lavaParticles.children.forEach((particle, index) => {
-            const progress =
-              (time * particle.userData.speed +
-                particle.userData.phase) % 1;
-
-            particle.position.set(
-              0.95 + progress * 1.05,
-              1.05 - progress * 1.2,
-              0.1 + Math.sin(time + index) * 0.12
+              0.7 + Math.sin(
+                time * 4 + particle.userData.phase
+              ) * 0.2
             );
           });
         }
@@ -459,6 +519,7 @@ function VolcanoScene() {
 
       animate();
 
+      // Redimensionamento
       function resize() {
         if (!host.clientWidth || !host.clientHeight) return;
 
@@ -481,7 +542,9 @@ function VolcanoScene() {
         resizeObserver?.disconnect();
 
         scene.traverse(object => {
-          if (object.geometry) object.geometry.dispose();
+          if (object.geometry) {
+            object.geometry.dispose();
+          }
 
           if (object.material) {
             if (Array.isArray(object.material)) {
@@ -493,6 +556,8 @@ function VolcanoScene() {
         });
 
         particleMaterial.forEach(material => material.dispose());
+        lavaParticleMaterials.forEach(material => material.dispose());
+
         renderer.dispose();
 
         if (host.contains(renderer.domElement)) {
@@ -554,16 +619,12 @@ function VolcanoScene() {
           Erupção explosiva
         </button>
 
-        <button
-          onClick={() => setErupting(value => !value)}
-        >
+        <button onClick={() => setErupting(value => !value)}>
           {erupting ? <X size={15} /> : <Play size={15} />}
           {erupting ? "Parar erupção" : "Iniciar erupção"}
         </button>
 
-        <button
-          onClick={() => setCutaway(value => !value)}
-        >
+        <button onClick={() => setCutaway(value => !value)}>
           <Activity size={15} />
           {cutaway ? "Vista exterior" : "Ver interior"}
         </button>
