@@ -1549,9 +1549,6 @@ function App() {
 
           <p className="disclaimer">
             Projeto educativo. Os modelos e imagens têm finalidade ilustrativa.
-            A informação sobre atividade recente deve ser confirmada nos
-            comunicados oficiais do INGV. Para decisões de segurança,
-            devem ser seguidas as indicações das autoridades competentes.
           </p>
         </section>
       </main>
@@ -1569,7 +1566,7 @@ function App() {
           <span>ETNA<small>ENTRE O FOGO E A TERRA</small></span>
         </a>
 
-        <span>Projeto educativo · 2026</span>
+        <span>@Lourenço Barbosa · 2026</span>
 
         <button onClick={() => go("inicio")}>
           Voltar ao topo ↑
