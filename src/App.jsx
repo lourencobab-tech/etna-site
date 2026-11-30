@@ -211,25 +211,48 @@ function VolcanoScene() {
   );
 }
 
+
 function Quiz() {
   const questions = [
     {
-      question: "Em que ilha se localiza o Etna?",
-      answers: ["Sardenha", "Sicília", "Córsega"],
+      question: "Em que ilha se localiza o Monte Etna?",
+      answers: ["Sardenha", "Sicília", "Córsega", "Malta"],
       correct: 1,
       explanation: "O Etna situa-se na costa oriental da Sicília, em Itália."
     },
     {
       question: "Que tipo de vulcão é o Etna?",
-      answers: ["Estratovulcão", "Vulcão-escudo", "Caldeira extinta"],
-      correct: 0,
+      answers: ["Vulcão-escudo", "Caldeira", "Estratovulcão", "Vulcão extinto"],
+      correct: 2,
       explanation: "O Etna é um estratovulcão complexo."
     },
     {
-      question: "Qual é a principal rocha associada à sua atividade?",
-      answers: ["Granito", "Basalto", "Calcário"],
-      correct: 1,
+      question: "Qual é a rocha mais frequentemente associada às lavas do Etna?",
+      answers: ["Granito", "Calcário", "Mármore", "Basalto"],
+      correct: 3,
       explanation: "As lavas do Etna são frequentemente basálticas."
+    },
+    {
+      question: "O que é o magma?",
+      answers: [
+        "Rocha fundida no interior da Terra",
+        "Rocha sedimentar",
+        "Água subterrânea",
+        "Cinza vulcânica"
+      ],
+      correct: 0,
+      explanation: "O magma é uma mistura de materiais rochosos fundidos, cristais e gases no interior da Terra."
+    },
+    {
+      question: "Que instituição científica monitoriza a atividade do Etna?",
+      answers: [
+        "UNESCO",
+        "INGV",
+        "NASA",
+        "OMS"
+      ],
+      correct: 1,
+      explanation: "O INGV, através do Observatório Etneo, acompanha a atividade vulcânica."
     }
   ];
 
@@ -243,7 +266,7 @@ function Quiz() {
   return (
     <div className="quiz-box">
       <div className="quiz-top">
-        <span className="eyebrow">DESAFIO RÁPIDO</span>
+        <span className="eyebrow">DESAFIO DO ETNA</span>
         <span>{Object.keys(answers).length}/{questions.length} respondidas</span>
       </div>
 
@@ -281,7 +304,7 @@ function Quiz() {
             }>
               {answers[index] === question.correct
                 ? "Correto! "
-                : "Ainda não. "}
+                : "Resposta incorreta. "}
               {question.explanation}
             </p>
           )}
@@ -317,28 +340,10 @@ function Quiz() {
   );
 }
 
+
 export default function App() {
   const [active, setActive] = useState("inicio");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [myths, setMyths] = useState({});
-
-  const mythsList = [
-    {
-      statement: "O Etna é um vulcão extinto.",
-      truth: false,
-      explanation: "O Etna é um vulcão ativo."
-    },
-    {
-      statement: "O Etna fica na ilha da Sicília.",
-      truth: true,
-      explanation: "Localiza-se no leste da Sicília, em Itália."
-    },
-    {
-      statement: "Todas as erupções vulcânicas são iguais.",
-      truth: false,
-      explanation: "A atividade pode variar em duração e intensidade."
-    }
-  ];
 
   function go(id) {
     setActive(id);
@@ -559,16 +564,18 @@ export default function App() {
           </div>
 
           <div className="activities">
-            <div>
-              <div className="activity-title">
-                <BookOpen />
-                <div>
-                  <span className="eyebrow">ATIVIDADE 01</span>
-                  <h3>Quiz do Etna</h3>
-                </div>
-              </div>
-              <Quiz />
-            </div>
+  <div className="quiz-activity">
+    <div className="activity-title">
+      <BookOpen />
+      <div>
+        <span className="eyebrow">ATIVIDADE INTERATIVA</span>
+        <h3>Quiz do Etna</h3>
+      </div>
+    </div>
+
+    <Quiz />
+  </div>
+</div>
 
             <div className="myth-box">
               <div className="activity-title">
