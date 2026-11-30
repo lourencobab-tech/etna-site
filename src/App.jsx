@@ -86,16 +86,28 @@ function InfoCard({ icon: Icon, title, children }) {
 function PhotoCard({ src, alt, caption }) {
   return (
     <div className="image-card">
-      <img src={src} alt={alt} loading="lazy" />
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+        }}
+      />
       <div className="image-caption">{caption}</div>
     </div>
   );
 }
 
+/* =========================================================
+   MODELO 3D DO ETNA
+   ========================================================= */
+
 function VolcanoScene() {
   const mountRef = useRef(null);
   const [erupting, setErupting] = useState(false);
   const [cutaway, setCutaway] = useState(false);
+  const [eruptionType, setEruptionType] = useState("efusiva");
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -103,161 +115,374 @@ function VolcanoScene() {
     if (!host) return;
 
     let renderer;
-    let frame;
+    let animationFrame;
     let resizeObserver;
 
     try {
-      const width = Math.max(host.clientWidth, 300);
-      const height = Math.max(host.clientHeight, 300);
-
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#151316");
 
       const camera = new THREE.PerspectiveCamera(
-        42, width / height, 0.1, 100
+        42,
+        Math.max(host.clientWidth, 300) /
+          Math.max(host.clientHeight, 300),
+        0.1,
+        100
       );
-      camera.position.set(0, 3.5, 8.5);
+
+      camera.position.set(0, 3.2, 8.8);
+      camera.lookAt(0, 1.1, 0);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false
       });
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height);
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 2)
+      );
+
+      renderer.setSize(
+        Math.max(host.clientWidth, 300),
+        Math.max(host.clientHeight, 300)
+      );
+
       host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+      scene.add(new THREE.AmbientLight(0xffffff, 1.35));
 
-      const light = new THREE.DirectionalLight(0xffc28a, 2.4);
-      light.position.set(4, 7, 5);
-      scene.add(light);
+      const sunlight = new THREE.DirectionalLight(
+        0xffc28a,
+        2.2
+      );
+      sunlight.position.set(4, 7, 5);
+      scene.add(sunlight);
 
       const volcano = new THREE.Group();
       scene.add(volcano);
 
-      const mountain = new THREE.Mesh(
-        new THREE.ConeGeometry(2.35, 3.5, 64, 18, true),
+      // Base do terreno
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 3.45, 0.28, 72),
         new THREE.MeshStandardMaterial({
-          color: "#51413c",
-          roughness: 1,
-          side: THREE.DoubleSide
+          color: "#292326",
+          roughness: 1
         })
       );
-      mountain.position.y = 1.45;
-      volcano.add(mountain);
 
+      base.position.y = -0.3;
+      volcano.add(base);
+
+      // Cone exterior
+      const fullCone = new THREE.Mesh(
+        new THREE.ConeGeometry(2.35, 3.5, 96, 32, false),
+        new THREE.MeshStandardMaterial({
+          color: "#55423b",
+          roughness: 1,
+          flatShading: true
+        })
+      );
+
+      fullCone.position.y = 1.45;
+      volcano.add(fullCone);
+
+      // Cone em corte: permite observar o interior
+      const cutCone = new THREE.Mesh(
+        new THREE.ConeGeometry(
+          2.35, 3.5, 96, 32, false,
+          Math.PI * 0.12,
+          Math.PI * 1.05
+        ),
+        new THREE.MeshStandardMaterial({
+          color: "#705044",
+          roughness: 1,
+          side: THREE.DoubleSide,
+          flatShading: true
+        })
+      );
+
+      cutCone.position.y = 1.45;
+      cutCone.visible = false;
+      volcano.add(cutCone);
+
+      // Cratera
       const crater = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.58, 0.32, 0.16, 48, 1, true),
+        new THREE.CylinderGeometry(
+          0.57, 0.34, 0.18, 48, 1, true
+        ),
         new THREE.MeshStandardMaterial({
           color: "#211719",
           side: THREE.DoubleSide
         })
       );
-      crater.position.y = 3.15;
+
+      crater.position.y = 3.12;
       volcano.add(crater);
 
-      const lava = new THREE.Mesh(
-        new THREE.CircleGeometry(0.31, 40),
-        new THREE.MeshBasicMaterial({ color: "#ff5b24" })
-      );
-      lava.rotation.x = -Math.PI / 2;
-      lava.position.y = 3.12;
-      volcano.add(lava);
-
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.2, 3.5, 0.25, 64),
-        new THREE.MeshStandardMaterial({ color: "#292326" })
-      );
-      base.position.y = -0.36;
-      volcano.add(base);
-
-      const chamber = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 32, 20),
-        new THREE.MeshStandardMaterial({
+      const craterGlow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.35, 48),
+        new THREE.MeshBasicMaterial({
           color: "#ff572b",
-          emissive: "#9b2108"
+          side: THREE.DoubleSide
         })
       );
-      chamber.position.y = -0.1;
-      chamber.visible = cutaway;
+
+      craterGlow.rotation.x = -Math.PI / 2;
+      craterGlow.position.y = 3.08;
+      volcano.add(craterGlow);
+
+      // Câmara magmática
+      const chamber = new THREE.Mesh(
+        new THREE.SphereGeometry(0.7, 40, 28),
+        new THREE.MeshStandardMaterial({
+          color: "#f04b20",
+          emissive: "#a82b0c",
+          emissiveIntensity: 1.5,
+          roughness: 0.35
+        })
+      );
+
+      chamber.position.set(0, -0.05, 0);
+      chamber.visible = false;
       volcano.add(chamber);
 
+      // Conduta principal
       const pipe = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.2, 2.2, 20),
+        new THREE.CylinderGeometry(0.17, 0.23, 2.65, 24),
         new THREE.MeshStandardMaterial({
           color: "#ed5529",
-          emissive: "#75200c"
+          emissive: "#9b270d",
+          emissiveIntensity: 1.3
         })
       );
-      pipe.position.y = 1.15;
-      pipe.visible = cutaway;
+
+      pipe.position.set(0, 1.25, 0);
+      pipe.visible = false;
       volcano.add(pipe);
 
-      const particles = new THREE.Group();
-      scene.add(particles);
+      // Ramificação lateral da conduta
+      const branchCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.35, 0),
+        new THREE.Vector3(0.35, 0.55, 0),
+        new THREE.Vector3(0.65, 0.85, 0),
+        new THREE.Vector3(0.95, 1.05, 0)
+      ]);
 
-      for (let i = 0; i < 95; i++) {
+      const branch = new THREE.Mesh(
+        new THREE.TubeGeometry(branchCurve, 24, 0.09, 12, false),
+        new THREE.MeshStandardMaterial({
+          color: "#ff682d",
+          emissive: "#9b270d",
+          emissiveIntensity: 1.4
+        })
+      );
+
+      branch.visible = false;
+      volcano.add(branch);
+
+      // Abertura lateral
+      const sideVent = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 20, 16),
+        new THREE.MeshBasicMaterial({ color: "#ff5a24" })
+      );
+
+      sideVent.position.set(0.95, 1.05, 0);
+      sideVent.visible = false;
+      volcano.add(sideVent);
+
+      // Escoada de lava pela encosta
+      const lavaCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.95, 1.05, 0),
+        new THREE.Vector3(1.05, 0.75, 0.12),
+        new THREE.Vector3(1.22, 0.35, 0.2),
+        new THREE.Vector3(1.48, -0.02, 0.25),
+        new THREE.Vector3(1.8, -0.22, 0.3),
+        new THREE.Vector3(2.12, -0.25, 0.35)
+      ]);
+
+      const lavaFlow = new THREE.Mesh(
+        new THREE.TubeGeometry(lavaCurve, 70, 0.105, 12, false),
+        new THREE.MeshStandardMaterial({
+          color: "#ff4b18",
+          emissive: "#ff2600",
+          emissiveIntensity: 2.5,
+          roughness: 0.4
+        })
+      );
+
+      lavaFlow.visible = false;
+      volcano.add(lavaFlow);
+
+      // Linha de lava no topo
+      const summitFlow = new THREE.Mesh(
+        new THREE.TorusGeometry(0.38, 0.07, 12, 48),
+        new THREE.MeshBasicMaterial({ color: "#ff642b" })
+      );
+
+      summitFlow.rotation.x = Math.PI / 2;
+      summitFlow.position.y = 3.04;
+      summitFlow.visible = false;
+      volcano.add(summitFlow);
+
+      // Partículas da erupção explosiva
+      const explosiveParticles = new THREE.Group();
+      scene.add(explosiveParticles);
+
+      const particleMaterial = [
+        new THREE.MeshBasicMaterial({ color: "#ff6b2e" }),
+        new THREE.MeshBasicMaterial({ color: "#ffc477" }),
+        new THREE.MeshBasicMaterial({ color: "#d8a18a" })
+      ];
+
+      for (let i = 0; i < 110; i++) {
         const particle = new THREE.Mesh(
-          new THREE.SphereGeometry(0.04, 8, 8),
+          new THREE.SphereGeometry(
+            0.025 + Math.random() * 0.035,
+            8,
+            8
+          ),
+          particleMaterial[i % particleMaterial.length]
+        );
+
+        particle.userData.phase = Math.random() * Math.PI * 2;
+        particle.userData.speed = 0.65 + Math.random() * 1.5;
+        particle.userData.radius = 0.15 + Math.random() * 0.8;
+        particle.userData.offset = Math.random() * 2.8;
+
+        explosiveParticles.add(particle);
+      }
+
+      explosiveParticles.visible = false;
+
+      // Partículas luminosas da lava
+      const lavaParticles = new THREE.Group();
+      scene.add(lavaParticles);
+
+      for (let i = 0; i < 35; i++) {
+        const particle = new THREE.Mesh(
+          new THREE.SphereGeometry(0.025, 8, 8),
           new THREE.MeshBasicMaterial({
-            color: i % 3 ? "#ff7a32" : "#ffd08a"
+            color: i % 2 ? "#ff8b32" : "#ffd08a"
           })
         );
 
         particle.userData.phase = Math.random() * Math.PI * 2;
-        particle.userData.speed = 0.5 + Math.random() * 1.3;
-        particle.userData.radius = Math.random() * 0.8;
-        particles.add(particle);
+        particle.userData.speed = 0.3 + Math.random() * 0.6;
+
+        lavaParticles.add(particle);
       }
 
-      particles.visible = erupting;
+      lavaParticles.visible = false;
+
+      // Alternância entre vista exterior e corte transversal
+      function updateCutaway() {
+        fullCone.visible = !cutaway;
+        cutCone.visible = cutaway;
+
+        chamber.visible = cutaway;
+        pipe.visible = cutaway;
+        branch.visible = cutaway;
+        sideVent.visible = cutaway;
+
+        crater.visible = true;
+        craterGlow.visible = true;
+      }
+
+      updateCutaway();
 
       const clock = new THREE.Clock();
 
       function animate() {
         const time = clock.getElapsedTime();
 
-        volcano.rotation.y = Math.sin(time * 0.16) * 0.12;
+        volcano.rotation.y = Math.sin(time * 0.12) * 0.055;
 
-        particles.children.forEach(particle => {
-          const height =
-            (time * particle.userData.speed +
-              particle.userData.phase) % 3;
+        const activeExplosive =
+          erupting && eruptionType === "explosiva";
 
-          particle.position.y = 3.25 + height;
-          particle.position.x =
-            Math.sin(time * 1.5 + particle.userData.phase) *
-            particle.userData.radius * (height / 3);
+        const activeEffusive =
+          erupting && eruptionType === "efusiva";
 
-          particle.position.z =
-            Math.cos(time * 1.2 + particle.userData.phase) *
-            particle.userData.radius * (height / 3);
-        });
+        explosiveParticles.visible = activeExplosive;
+        lavaFlow.visible = activeEffusive;
+        summitFlow.visible = activeEffusive;
+        lavaParticles.visible = activeEffusive;
+
+        if (activeExplosive) {
+          explosiveParticles.children.forEach(particle => {
+            const progress =
+              (time * particle.userData.speed +
+                particle.userData.offset) % 3.2;
+
+            particle.position.y = 3.2 + progress;
+
+            const spread = 0.2 + progress * 0.22;
+
+            particle.position.x =
+              Math.sin(
+                time * 1.8 + particle.userData.phase
+              ) * spread * particle.userData.radius;
+
+            particle.position.z =
+              Math.cos(
+                time * 1.4 + particle.userData.phase
+              ) * spread * particle.userData.radius;
+
+            particle.scale.setScalar(
+              0.7 + Math.sin(time * 4 + particle.userData.phase) * 0.2
+            );
+          });
+        }
+
+        if (activeEffusive) {
+          const pulse = 1 + Math.sin(time * 3) * 0.12;
+
+          lavaFlow.scale.set(pulse, 1, pulse);
+          summitFlow.rotation.z = time * 0.3;
+
+          lavaParticles.children.forEach((particle, index) => {
+            const progress =
+              (time * particle.userData.speed +
+                particle.userData.phase) % 1;
+
+            particle.position.set(
+              0.95 + progress * 1.05,
+              1.05 - progress * 1.2,
+              0.1 + Math.sin(time + index) * 0.12
+            );
+          });
+        }
 
         renderer.render(scene, camera);
-        frame = requestAnimationFrame(animate);
+        animationFrame = requestAnimationFrame(animate);
       }
 
       animate();
 
       function resize() {
         if (!host.clientWidth || !host.clientHeight) return;
+
         camera.aspect = host.clientWidth / host.clientHeight;
         camera.updateProjectionMatrix();
-        renderer.setSize(host.clientWidth, host.clientHeight);
+
+        renderer.setSize(
+          host.clientWidth,
+          host.clientHeight
+        );
       }
 
       resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(host);
+
       setError(false);
 
       return () => {
-        cancelAnimationFrame(frame);
+        cancelAnimationFrame(animationFrame);
         resizeObserver?.disconnect();
 
         scene.traverse(object => {
           if (object.geometry) object.geometry.dispose();
+
           if (object.material) {
             if (Array.isArray(object.material)) {
               object.material.forEach(material => material.dispose());
@@ -267,6 +492,7 @@ function VolcanoScene() {
           }
         });
 
+        particleMaterial.forEach(material => material.dispose());
         renderer.dispose();
 
         if (host.contains(renderer.domElement)) {
@@ -277,7 +503,7 @@ function VolcanoScene() {
       console.error("Erro ao iniciar o modelo 3D:", e);
       setError(true);
     }
-  }, [cutaway, erupting]);
+  }, [cutaway, erupting, eruptionType]);
 
   return (
     <div className="scene-wrap">
@@ -285,7 +511,9 @@ function VolcanoScene() {
         <div className="scene-error">
           <Mountain size={42} />
           <p>Não foi possível iniciar o modelo 3D neste dispositivo.</p>
-          <small>Podes continuar a consultar os restantes conteúdos do site.</small>
+          <small>
+            Podes continuar a consultar os restantes conteúdos do site.
+          </small>
         </div>
       ) : (
         <div className="scene" ref={mountRef} />
@@ -293,30 +521,66 @@ function VolcanoScene() {
 
       <div className="scene-label">
         <span className="live-dot" />
-        MODELO 3D ESQUEMÁTICO
+        MODELO 3D INTERATIVO
       </div>
 
-      <div className="scene-controls">
+      <div
+        className="scene-controls"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "10px"
+        }}
+      >
         <button
-          className="control-primary"
+          className={eruptionType === "efusiva" ? "control-primary" : ""}
+          onClick={() => {
+            setEruptionType("efusiva");
+            setErupting(true);
+          }}
+        >
+          <Waves size={15} />
+          Erupção efusiva
+        </button>
+
+        <button
+          className={eruptionType === "explosiva" ? "control-primary" : ""}
+          onClick={() => {
+            setEruptionType("explosiva");
+            setErupting(true);
+          }}
+        >
+          <Flame size={15} />
+          Erupção explosiva
+        </button>
+
+        <button
           onClick={() => setErupting(value => !value)}
         >
-          <Play size={15} />
+          {erupting ? <X size={15} /> : <Play size={15} />}
           {erupting ? "Parar erupção" : "Iniciar erupção"}
         </button>
 
-        <button onClick={() => setCutaway(value => !value)}>
+        <button
+          onClick={() => setCutaway(value => !value)}
+        >
           <Activity size={15} />
-          {cutaway ? "Ocultar interior" : "Ver interior"}
+          {cutaway ? "Vista exterior" : "Ver interior"}
         </button>
       </div>
 
       <p className="scene-note">
-        Modelo ilustrativo, sem valor de previsão científica.
+        Modelo esquemático: a lava, a conduta e a câmara magmática
+        são representações simplificadas e não reproduzem a estrutura
+        real do Etna à escala.
       </p>
     </div>
   );
 }
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
 
 function Quiz() {
   const questions = [
@@ -446,6 +710,10 @@ function Quiz() {
   );
 }
 
+/* =========================================================
+   APLICAÇÃO PRINCIPAL
+   ========================================================= */
+
 function App() {
   const [active, setActive] = useState("inicio");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -453,7 +721,9 @@ function App() {
   function go(id) {
     setActive(id);
     setMobileOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({
+      behavior: "smooth"
+    });
   }
 
   return (
@@ -505,7 +775,10 @@ function App() {
                   rgba(12,10,12,0.2) 100%
                 ),
                 url("${images.hero}")
-              `
+              `,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat"
             }}
           />
 
@@ -596,7 +869,7 @@ function App() {
 
             <PhotoCard
               src={images.location}
-              alt="Vista panorâmica real da paisagem vulcânica do Monte Etna, no Valle del Bove"
+              alt="Vista panorâmica real da paisagem vulcânica do Monte Etna"
               caption="PAISAGEM VULCÂNICA DO MONTE ETNA"
             />
           </div>
@@ -747,7 +1020,7 @@ function App() {
           <div className="two-col">
             <PhotoCard
               src={images.primary}
-              alt="Escoada de lava durante a erupção real do Monte Etna em outubro de 2002"
+              alt="Escoada de lava durante a erupção do Monte Etna em 2002"
               caption="ESCOADA LÁVICA — ERUPÇÃO DE 2002"
             />
 
@@ -771,7 +1044,7 @@ function App() {
 
           <PhotoCard
             src={images.explosive}
-            alt="Pluma de cinzas emitida pelo Monte Etna, fotografada pelo satélite Terra da NASA"
+            alt="Pluma de cinzas emitida pelo Monte Etna"
             caption="EMISSÃO DE CINZAS — MONTE ETNA"
           />
 
@@ -1139,7 +1412,7 @@ function App() {
             number="08"
             eyebrow="MODELO INTERATIVO"
             title={<>Explora o <em>Etna em 3D.</em></>}
-            description="Observa uma representação esquemática do edifício vulcânico e experimenta ativar uma animação ilustrativa de erupção."
+            description="Compara a atividade efusiva e explosiva e observa o interior esquemático do vulcão."
           />
 
           <VolcanoScene />
@@ -1148,10 +1421,19 @@ function App() {
             <h3>Como interpretar o modelo?</h3>
 
             <p>
-              A câmara magmática, a conduta, a cratera e o cone vulcânico
-              são representações simplificadas. A estrutura real do Etna
-              é muito mais complexa e não corresponde a uma única câmara
+              Na vista exterior, o cone representa o edifício vulcânico.
+              Na vista interior, é possível observar uma representação
+              simplificada da câmara magmática, da conduta principal e
+              de uma ramificação lateral. A estrutura real do Etna é
+              muito mais complexa e não corresponde a uma única câmara
               magmática de forma esférica.
+            </p>
+
+            <p>
+              A erupção efusiva é representada por uma escoada de lava
+              incandescente ao longo da encosta. A erupção explosiva é
+              representada pela projeção de partículas acima da cratera.
+              Estas animações são ilustrativas e não constituem previsões.
             </p>
           </div>
         </section>
