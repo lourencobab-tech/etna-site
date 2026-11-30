@@ -447,10 +447,20 @@ h2 em {
 
 .activities {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
+  grid-template-columns: 1fr;
+  width: 100%;
+  gap: 30px;
 }
 
+.activities > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.quiz-box {
+  width: 100%;
+  max-width: 100%;
+}
 .activity-title {
   display: flex;
   align-items: center;
